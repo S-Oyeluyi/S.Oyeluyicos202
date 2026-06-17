@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery App Decomposition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        #dfd-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .node { cursor: move; user-select: none; }
+        .connection { stroke: #4a5568; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto space-y-8">
+        <header class="text-center">
+            <h1 class="text-3xl font-bold text-gray-800">Food Delivery App Decomposition</h1>
+            <p class="text-gray-600 mt-2">Interactive Data Flow Diagram & Logic Model</p>
+        </header>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Data Flow Diagram (Level 1)</h2>
+            <div id="canvas-container" class="relative w-full h-[500px] border border-gray-200 rounded-xl bg-gray-50 overflow-hidden">
+                <svg id="dfd-canvas" class="w-full h-full">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#4a5568"/>
+                        </marker>
+                    </defs>
+                    <!-- Connections -->
+                    <g id="connections"></g>
+                    <!-- Nodes -->
+                    <g id="nodes"></g>
+                </svg>
+            </div>
+            <p class="text-sm text-gray-500 mt-4 italic text-center">Drag the nodes to re-arrange the diagram.</p>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Decision Logic: Free Delivery Rule</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse border border-gray-200 text-sm">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="border border-gray-200 p-3 text-left">Conditions</th>
+                            <th class="border border-gray-200 p-3 text-center">Rule 1</th>
+                            <th class="border border-gray-200 p-3 text-center">Rule 2</th>
+                            <th class="border border-gray-200 p-3 text-center">Rule 3</th>
+                            <th class="border border-gray-200 p-3 text-center">Rule 4</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-gray-200 p-3 font-medium">Has Valid Discount Code</td>
+                            <td class="border border-gray-200 p-3 text-center">Y</td>
+                            <td class="border border-gray-200 p-3 text-center">Y</td>
+                            <td class="border border-gray-200 p-3 text-center">N</td>
+                            <td class="border border-gray-200 p-3 text-center">N</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-gray-200 p-3 font-medium">Order Total > $30</td>
+                            <td class="border border-gray-200 p-3 text-center">Y</td>
+                            <td class="border border-gray-200 p-3 text-center">N</td>
+                            <td class="border border-gray-200 p-3 text-center">Y</td>
+                            <td class="border border-gray-200 p-3 text-center">N</td>
+                        </tr>
+                        <tr class="bg-blue-50 font-bold">
+                            <td class="border border-gray-200 p-3">Action: Apply Free Delivery</td>
+                            <td class="border border-gray-200 p-3 text-center text-blue-600 text-lg">X</td>
+                            <td class="border border-gray-200 p-3 text-center"></td>
+                            <td class="border border-gray-200 p-3 text-center"></td>
+                            <td class="border border-gray-200 p-3 text-center"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-gray-200 p-3">Action: Apply Standard Fee</td>
+                            <td class="border border-gray-200 p-3 text-center"></td>
+                            <td class="border border-gray-200 p-3 text-center text-red-600 font-bold">X</td>
+                            <td class="border border-gray-200 p-3 text-center text-red-600 font-bold">X</td>
+                            <td class="border border-gray-200 p-3 text-center text-red-600 font-bold">X</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const nodesData = [
+            { id: 'customer', label: 'Customer', x: 100, y: 200, type: 'rect' },
+            { id: 'process', label: '0.0 Process Order', x: 400, y: 200, type: 'circle' },
+            { id: 'datastore', label: 'D1: Restaurant Menu', x: 700, y: 200, type: 'rect' }
+        ];
+
+        const connections = [
+            { from: 'customer', to: 'process', label: 'Order Details' },
+            { from: 'process', to: 'datastore', label: 'Item Query' },
+            { from: 'datastore', to: 'process', label: 'Availability' },
+            { from: 'process', to: 'customer', label: 'Confirm' }
+        ];
+
+        const svg = document.getElementById('dfd-canvas');
+        const nodeGroup = document.getElementById('nodes');
+        const connGroup = document.getElementById('connections');
+
+        function render() {
+            nodeGroup.innerHTML = '';
+            connGroup.innerHTML = '';
+
+            connections.forEach(c => {
+                const from = nodesData.find(n => n.id === c.from);
+                const to = nodesData.find(n => n.id === c.to);
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", `M ${from.x} ${from.y} L ${to.x} ${to.y}`);
+                path.classList.add("connection");
+                connGroup.appendChild(path);
+            });
+
+            nodesData.forEach(n => {
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.classList.add("node");
+                g.onmousedown = (e) => startDrag(e, n);
+
+                if (n.type === 'rect') {
+                    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    rect.setAttribute("x", n.x - 60);
+                    rect.setAttribute("y", n.y - 30);
+                    rect.setAttribute("width", "120");
+                    rect.setAttribute("height", "60");
+                    rect.setAttribute("fill", "#fff");
+                    rect.setAttribute("stroke", "#0288d1");
+                    rect.setAttribute("stroke-width", "2");
+                    rect.setAttribute("rx", "8");
+                    g.appendChild(rect);
+                } else {
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", n.x);
+                    circle.setAttribute("cy", n.y);
+                    circle.setAttribute("r", "50");
+                    circle.setAttribute("fill", "#e1f5fe");
+                    circle.setAttribute("stroke", "#0288d1");
+                    circle.setAttribute("stroke-width", "2");
+                    g.appendChild(circle);
+                }
+
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", n.x);
+                text.setAttribute("y", n.y + 5);
+                text.setAttribute("text-anchor", "middle");
+                text.textContent = n.label;
+                g.appendChild(text);
+                nodeGroup.appendChild(g);
+            });
+        }
+
+        let activeNode = null;
+        function startDrag(e, node) { activeNode = node; }
+        document.onmousemove = (e) => {
+            if (activeNode) {
+                const rect = svg.getBoundingClientRect();
+                activeNode.x = e.clientX - rect.left;
+                activeNode.y = e.clientY - rect.top;
+                render();
+            }
+        };
+        document.onmouseup = () => activeNode = null;
+
+        render();
+    </script>
+</body>
+</html>

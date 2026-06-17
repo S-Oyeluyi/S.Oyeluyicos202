@@ -1,0 +1,10 @@
+// Spread Operator with Objects (ES6)
+
+const student = { name: "Ada" };
+const updatedStudent = {
+    ...student,
+    age: 20
+};
+
+console.log(updatedStudent); 
+    
